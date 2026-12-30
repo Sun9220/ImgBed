@@ -1,0 +1,135 @@
+/* quiet-ui:配套 quiet.js。类名都以 q- 开头。已有项目把变量映射到自己的颜色即可 */
+:root{
+  color-scheme:light;
+  --bg:#f2f5fa; --panel:#fff; --panel2:#eef2f7; --elev:#f7f9fc;
+  --border:#dbe1ea; --border2:#c3cbd8;
+  --text:#161e27; --muted:#475360;
+  --accent:#0a7068; --accent-ink:#fff; --accent-soft:rgba(10,112,104,.1); --ring:rgba(10,112,104,.35);
+  --ok:#08804f; --warn:#9a6200; --danger:#c92f41;
+  --shadow:0 16px 40px -16px rgba(30,40,70,.22);
+  --q-ease:cubic-bezier(.25,.7,.3,1);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0a0f16; --panel:#111922; --panel2:#16202b; --elev:#1d2935;
+  --border:#1f2b38; --border2:#2d3c4c;
+  --text:#e8eef4; --muted:#9aa8b8;
+  --accent:#22c3b6; --accent-ink:#04211d; --accent-soft:rgba(34,195,182,.14); --ring:rgba(34,195,182,.45);
+  --ok:#2fd27a; --warn:#e0a82e; --danger:#f04a5c;
+  --shadow:0 18px 50px -18px rgba(0,0,0,.72);
+}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* 按钮:主色只给主操作 */
+.q-btn{padding:8px 16px;border:1px solid var(--accent);border-radius:9px;background:var(--accent);color:var(--accent-ink);font-family:inherit;font-weight:700;font-size:14px;line-height:1.4;white-space:nowrap;cursor:pointer;transition:transform .08s,background-color .15s,border-color .15s,color .15s}
+.q-btn:active{transform:translateY(1px)}
+.q-btn:disabled{opacity:.4;cursor:not-allowed}
+.q-btn.ghost{background:transparent;border-color:var(--border2);color:var(--text)}
+.q-btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:var(--panel2)}
+.q-btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.q-btn.sm{padding:5px 11px;font-size:12.5px}
+
+/* 圆底图标:提示条、弹窗标题、空状态共用 */
+.q-dot{--tone:var(--accent);flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--tone);background:color-mix(in srgb,var(--tone) 14%,transparent)}
+.q-dot svg{width:16px;height:16px}
+.q-dot[data-tone="ok"]{--tone:var(--ok)}
+.q-dot[data-tone="warn"]{--tone:var(--warn)}
+.q-dot[data-tone="err"]{--tone:var(--danger)}
+.q-dot[data-tone="mute"]{--tone:var(--muted)}
+
+/* 提示气泡 */
+.q-toast{position:fixed;top:22px;left:50%;z-index:200;display:flex;align-items:center;gap:11px;max-width:90vw;padding:11px 16px 11px 12px;border:1px solid var(--border2);border-radius:13px;background:var(--elev);color:var(--text);box-shadow:var(--shadow);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,-20px);transition:opacity .24s,transform .24s var(--q-ease)}
+.q-toast.show{opacity:1;pointer-events:auto;cursor:pointer;transform:translate(-50%,0)}
+.q-toast-msg{flex:1 1 auto;min-width:0;line-height:1.5;overflow-wrap:anywhere}
+.q-toast-sub{display:block;margin-top:2px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.q-toast-acts{display:flex;gap:8px;flex:none}
+.q-toast.show .q-dot{animation:qPop .32s cubic-bezier(.2,.9,.3,1.2) both}
+.q-toast.show[data-kind="busy"] .q-dot svg{animation:qSpin .9s linear infinite}
+@keyframes qPop{from{transform:scale(.5);opacity:0}}
+@keyframes qSpin{to{transform:rotate(360deg)}}
+
+/* 卡片;.q-fold 是可折叠的卡片:整个标题栏(连同边上留白)都能点 */
+.q-card{padding:20px;border:1px solid var(--border);border-radius:14px;background:var(--panel)}
+.q-card h2{margin:0;font-size:17px}
+.q-sub{color:var(--muted);font-size:13px}
+.q-fold{padding:0}
+.q-fold>.q-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border-radius:14px;cursor:pointer}
+.q-fold>.q-body{padding:0 20px 20px}
+.q-fold:not(.open):not(.closing)>.q-body{display:none}
+.q-chev{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer}
+.q-chev svg{width:20px;height:20px;transition:transform .24s var(--q-ease)}
+.open>.q-head .q-chev svg,.q-row.open>.q-line .q-chev svg{transform:rotate(180deg)}
+
+/* 列表行:平时只有箭头,操作在悬停 / 聚焦 / 展开后出现;没有悬停的设备展开后出现 */
+.q-row{border:1px solid var(--border);border-radius:11px;background:var(--panel2);transition:border-color .15s}
+.q-row+.q-row{margin-top:8px}
+.q-row>.q-line{display:flex;align-items:center;flex-wrap:wrap;gap:12px;min-height:52px;padding:8px 14px;cursor:pointer}
+.q-row>.q-body{padding:0 14px 14px}
+.q-row:not(.open):not(.closing)>.q-body{display:none}
+.q-acts{display:inline-flex;gap:8px;margin-left:auto}
+@media (hover:hover){
+  .q-row:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+  .q-row:hover .q-chev,.q-head:hover .q-chev{color:var(--accent)}
+  .q-acts{opacity:0;transition:opacity .12s}
+  .q-row:hover .q-acts,.q-row.open .q-acts,.q-acts:focus-within{opacity:1}
+}
+@media (hover:none){
+  .q-row:not(.open) .q-acts{display:none}
+  .q-row>.q-line{position:relative;padding-right:52px}
+  .q-row>.q-line>.q-chev{position:absolute;top:6px;right:6px;width:40px;height:40px}
+  .q-acts{flex-basis:100%;margin:0}
+}
+
+/* <details>:quiet.js 接管点击做动画 */
+.q-details{border:1px solid var(--border);border-radius:12px;background:var(--panel2)}
+.q-details+.q-details{margin-top:8px}
+.q-details>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-radius:12px;font-weight:700;font-size:14px;list-style:none;cursor:pointer}
+.q-details>summary::-webkit-details-marker{display:none}
+.q-details>summary::after{content:"";flex:none;width:7px;height:7px;margin:-3px 4px 0 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .24s}
+.q-details[open]:not(.closing)>summary::after{transform:translateY(3px) rotate(-135deg)}
+.q-details>:not(summary){margin:0 15px 14px}
+
+/* 分段切换:选中底色画在 ::before 上,切换时滑过去 */
+.q-seg{display:inline-flex;isolation:isolate;padding:3px;border:1px solid var(--border2);border-radius:11px;background:var(--panel2)}
+.q-seg button,.q-toc button{position:relative;padding:7px 14px;border:0;border-radius:8px;background:none;color:var(--muted);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;transition:color .2s}
+.q-seg button:hover,.q-toc button:hover{color:var(--text)}
+.q-seg [aria-current="true"],.q-toc [aria-current="true"]{color:var(--accent)}
+.q-seg [aria-current="true"]::before,.q-toc [aria-current="true"]::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:100%;height:100%;border-radius:inherit;background:color-mix(in srgb,var(--accent) 16%,var(--panel));pointer-events:none}
+
+/* 弹窗;.fixed = 固定高度,只有 .q-scroll 滚动 */
+.q-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,15,22,.45);backdrop-filter:blur(6px)}
+.q-overlay.show{display:flex}
+.q-modal{width:100%;max-width:560px;max-height:calc(100vh - 40px);overflow:auto;padding:24px;border:1px solid var(--border2);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);animation:qUp .24s var(--q-ease)}
+.q-modal h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:18px}
+.q-modal.fixed{max-width:880px;height:min(700px,calc(100vh - 40px));display:flex;flex-direction:column;overflow:hidden}
+.q-foot{flex:none;display:flex;gap:10px;margin-top:16px}
+@keyframes qUp{from{opacity:0;transform:translateY(10px) scale(.98)}}
+
+/* 目录 + 一页滑到底(设置页) */
+.q-toc-wrap{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/168px minmax(0,1fr);gap:24px}
+.q-toc{display:flex;flex-direction:column;gap:2px;isolation:isolate;padding-right:16px;border-right:1px solid var(--border)}
+.q-toc button{padding:10px 12px;text-align:left;font-size:14px}
+.q-scroll{min-width:0;min-height:0;overflow:hidden auto;scrollbar-gutter:stable;margin:-4px -10px -4px -4px;padding:4px 10px 4px 4px}
+.q-scroll>section+section{margin-top:26px;padding-top:22px;border-top:1px solid var(--border2)}
+.q-scroll h4{margin:0 0 14px;font-size:16px}
+
+/* 空状态 */
+.q-empty{padding:32px 20px;text-align:center;color:var(--muted)}
+.q-empty .q-dot{display:grid;width:44px;height:44px;margin:0 auto 12px}
+.q-empty .q-dot svg{width:22px;height:22px;stroke-width:1.8}
+
+@media (max-width:760px){
+  .q-card:not(.q-fold){padding:14px 12px}
+  .q-toast{top:auto;bottom:calc(20px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:none;transform:translateY(16px)}
+  .q-toast.show{transform:none}
+  .q-overlay{align-items:flex-end;padding:0}
+  .q-modal{max-width:none;max-height:92vh;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+  .q-modal.fixed{max-width:none;height:88vh}
+  .q-toc-wrap{grid-template:auto minmax(0,1fr)/1fr;gap:14px}
+  .q-toc{flex-direction:row;padding:3px;border:1px solid var(--border2);border-radius:11px;background:var(--panel2)}
+  .q-toc button{flex:1;padding:9px 4px;text-align:center;font-size:13px;white-space:nowrap}
+  .q-btn{min-height:40px}
+}
